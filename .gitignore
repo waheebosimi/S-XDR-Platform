@@ -1,0 +1,95 @@
+# S-XDR repository hygiene
+
+# Local environment and secrets
+**/.env
+**/.env.*
+!**/.env.example
+!**/*.env.example
+!**/.env-example
+
+# Node / Next.js
+**/node_modules/
+**/.next/
+**/out/
+**/.turbo/
+**/.vercel/
+**/coverage/
+**/*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Python caches and virtual environments
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.tox/
+**/.venv/
+**/venv/
+**/env/
+**/ENV/
+
+# Build and generated outputs
+**/build/
+**/dist/
+**/.cache/
+**/cache/
+**/tmp/
+**/temp/
+
+# Logs and packet captures
+**/logs/
+**/*.log
+**/*.log.*
+**/stats.log*
+**/*.pcap
+**/*.pcapng
+
+# Runtime data, histories, indexes, and local state
+backend/core-system/data/
+backend/data/suricata-logs/
+dashboard/.data/
+**/alert_history/
+**/alerts-*.jsonl
+**/*.jsonl
+**/users.json
+**/operations*_index.json
+**/operations_cases_list_index.json
+**/response_actions.jsonl
+**/audit_events.jsonl
+**/security-state.json
+
+# Archives and review bundles
+**/*.zip
+**/*.tar
+**/*.tar.gz
+**/*.tgz
+**/*.gz
+**/*.rar
+**/*.7z
+**/*bundle*.tar.gz
+
+# Old backups and editor leftovers
+**/backups/
+**/*backup*/
+**/*.bak
+**/*.bak.*
+**/*.bak-*
+**/*.bak_*
+**/*.orig
+**/*~
+**/*.old
+**/*.tmp
+**/*.temp
+**/*.batch*.append.css
+
+# OS and editor metadata
+.DS_Store
+Thumbs.db
+**/.idea/
+**/.vscode/
+*.swp
+*.swo
