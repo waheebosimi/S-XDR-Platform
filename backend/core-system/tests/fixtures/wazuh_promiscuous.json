@@ -1,0 +1,9 @@
+{
+  "source": "wazuh",
+  "event_type": "endpoint",
+  "asset": "my-computer",
+  "agent": "my-computer",
+  "severity": 8,
+  "rule": "Interface entered in promiscuous(sniffing) mode.",
+  "timestamp": "2026-05-03T00:00:00Z"
+}

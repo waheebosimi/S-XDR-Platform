@@ -1,0 +1,10 @@
+{
+  "source": "suricata",
+  "event_type": "dns",
+  "asset": "my-computer",
+  "severity": 1,
+  "rule": "DNS query: connectivity-check.ubuntu.com",
+  "src_ip": "192.168.28.94",
+  "dest_ip": "192.168.28.5",
+  "timestamp": "2026-05-03T00:00:00Z"
+}

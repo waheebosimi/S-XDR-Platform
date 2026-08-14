@@ -1,0 +1,10 @@
+{
+  "source": "suricata",
+  "event_type": "http",
+  "asset": "my-computer",
+  "severity": 5,
+  "rule": "S-XDR TEST: HTTP Traffic",
+  "src_ip": "192.168.28.94",
+  "dest_ip": "93.184.216.34",
+  "timestamp": "2026-05-03T00:00:00Z"
+}
