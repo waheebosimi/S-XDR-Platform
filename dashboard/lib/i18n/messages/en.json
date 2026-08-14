@@ -1,0 +1,25 @@
+{
+  "appName": "S-XDR Console",
+  "nav": {
+    "overview": "Overview",
+    "incidents": "Incidents",
+    "correlations": "Correlations",
+    "response": "Response",
+    "sensors": "Sensors & Health"
+  },
+  "common": {
+    "empty": "No data",
+    "loading": "Loading..."
+  },
+  "overview": {
+    "processed": "Processed Events",
+    "incidents": "Known / Open Incidents",
+    "pending": "Pending Response",
+    "watchlists": "Watchlists",
+    "traffic": "Traffic & Processing",
+    "severity": "Incident Severity",
+    "actions": "Latest Response Actions",
+    "sources": "Top Sources",
+    "latestIncidents": "Latest Incidents"
+  }
+}

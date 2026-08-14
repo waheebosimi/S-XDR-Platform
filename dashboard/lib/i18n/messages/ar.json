@@ -1,0 +1,25 @@
+{
+  "appName": "S-XDR Console",
+  "nav": {
+    "overview": "نظرة عامة",
+    "incidents": "الحوادث",
+    "correlations": "الترابطات",
+    "response": "الاستجابة",
+    "sensors": "الحالة والمجسات"
+  },
+  "common": {
+    "empty": "لا توجد بيانات",
+    "loading": "جارٍ التحميل..."
+  },
+  "overview": {
+    "processed": "إجمالي الأحداث المعالجة",
+    "incidents": "الحوادث المفتوحة / المعروفة",
+    "pending": "الاستجابات المعلقة",
+    "watchlists": "عناصر المراقبة",
+    "traffic": "المعالجة والترافيك",
+    "severity": "شدة الحوادث",
+    "actions": "آخر إجراءات الاستجابة",
+    "sources": "أعلى مصادر النشاط",
+    "latestIncidents": "آخر الحوادث"
+  }
+}

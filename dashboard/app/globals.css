@@ -1,0 +1,233 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --bg: 4 8 22;
+  --bg-soft: 8 15 34;
+  --fg: 226 232 240;
+  --muted: 148 163 184;
+  --line: 51 65 85;
+  --card: 7 16 31;
+  --card-2: 10 20 40;
+  --accent: 34 211 238;
+  --accent-2: 129 140 248;
+  --danger: 251 113 133;
+  --warn: 251 191 36;
+  --success: 52 211 153;
+  --radius: 24px;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: "Cairo", system-ui, sans-serif;
+  color: rgb(var(--fg));
+  background:
+    radial-gradient(1100px 700px at 90% 0%, rgba(34, 211, 238, 0.10), transparent 55%),
+    radial-gradient(900px 700px at 5% 15%, rgba(129, 140, 248, 0.12), transparent 58%),
+    linear-gradient(180deg, rgb(var(--bg)) 0%, rgb(var(--bg-soft)) 100%);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: rgba(34, 211, 238, 0.20);
+}
+
+@layer components {
+  .sx-shell {
+    @apply min-h-screen;
+  }
+
+  .sx-card {
+    border-radius: var(--radius);
+    border: 1px solid rgba(var(--line), 0.36);
+    background:
+      linear-gradient(180deg, rgba(var(--card), 0.97), rgba(var(--card-2), 0.94));
+    box-shadow:
+      0 14px 50px rgba(0, 0, 0, 0.32),
+      inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(14px);
+  }
+
+  .sx-card-inner {
+    border-radius: calc(var(--radius) - 2px);
+  }
+
+  .sx-title {
+    letter-spacing: 0.2px;
+  }
+
+  .sx-kpi {
+    @apply relative overflow-hidden;
+  }
+
+  .sx-kpi::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: -18px;
+    top: -24px;
+    width: 128px;
+    height: 128px;
+    border-radius: 999px;
+    background: radial-gradient(circle, rgba(34, 211, 238, 0.16), transparent 64%);
+    pointer-events: none;
+  }
+
+  .sx-chip {
+    @apply inline-flex items-center rounded-full border px-3 py-1 text-xs font-bold;
+    border-color: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .sx-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition;
+  }
+
+  .sx-btn-primary {
+    @apply sx-btn;
+    background: linear-gradient(90deg, rgba(6, 182, 212, 0.94), rgba(14, 165, 233, 0.92));
+    color: white;
+    box-shadow: 0 10px 30px rgba(8, 145, 178, 0.22);
+  }
+
+  .sx-btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 38px rgba(8, 145, 178, 0.32);
+  }
+
+  .sx-btn-secondary {
+    @apply sx-btn;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.04);
+    color: rgb(226 232 240);
+  }
+
+  .sx-btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .sx-input,
+  .sx-select {
+    @apply w-full rounded-2xl border px-4 py-3 text-sm outline-none transition;
+    border-color: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.04);
+    color: rgb(226 232 240);
+  }
+
+  .sx-input::placeholder {
+    color: rgb(148 163 184);
+  }
+
+  .sx-input:focus,
+  .sx-select:focus {
+    border-color: rgba(34, 211, 238, 0.28);
+    box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.10);
+  }
+
+  .sx-table {
+    @apply w-full border-separate border-spacing-0 text-sm;
+  }
+
+  .sx-table thead th {
+    @apply px-3 py-3 text-xs font-bold text-slate-400;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .sx-table tbody td {
+    @apply px-3 py-3 align-top text-slate-200;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .sx-mini-stat {
+    @apply rounded-2xl border p-3;
+    border-color: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .sx-inline-code {
+    @apply rounded-xl border px-2 py-1 font-mono text-xs;
+    border-color: rgba(255, 255, 255, 0.10);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .sx-command {
+    @apply overflow-x-auto rounded-3xl border p-4 font-mono text-xs leading-7;
+    border-color: rgba(34, 211, 238, 0.14);
+    background: rgba(2, 6, 23, 0.88);
+    color: rgb(165 243 252);
+  }
+}
+/* SXDR_PHASE20B_PRINT */
+@media print { aside, nav, button, .no-print, [data-sidebar], [data-shell-nav] { display: none !important; } body, main { background: white !important; color: #0f172a !important; } }
+
+
+/* SXDR_PHASE20D_REPORT_PRINT */
+.sxdr-report-mode {
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+.sxdr-report-mode * {
+  box-shadow: none;
+}
+
+@media print {
+  aside,
+  nav,
+  button,
+  .no-print,
+  [data-sidebar],
+  [data-shell-nav] {
+    display: none !important;
+  }
+
+  body,
+  main,
+  .sxdr-report-mode {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .sxdr-report-mode {
+    width: 100% !important;
+    max-width: none !important;
+  }
+}
+
+
+/* SXDR_PHASE20E2_SAFE_REPORT_PRINT */
+.sxdr-report-mode {
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+@media print {
+  aside,
+  nav,
+  button,
+  .no-print,
+  [data-sidebar],
+  [data-shell-nav] {
+    display: none !important;
+  }
+
+  body,
+  main,
+  .sxdr-report-mode {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+}

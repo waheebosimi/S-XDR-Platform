@@ -1,0 +1,1 @@
+This patch adds Next.js API proxy routes for S-XDR Intelligence safe backend endpoints.
