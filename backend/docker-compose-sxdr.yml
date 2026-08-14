@@ -1,0 +1,212 @@
+version: '3.8'
+
+services:
+  # ───────────────────────────────────────────────────────────────
+  # Suricata - Network IDS/IPS
+  # ───────────────────────────────────────────────────────────────
+  suricata:
+    image: jasonish/suricata:latest
+    container_name: sxdr-suricata
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - SYS_NICE
+    volumes:
+      - ./infra/suricata/suricata.yaml:/etc/suricata/suricata.yaml:ro
+      - ./data/suricata-rules/:/var/lib/suricata/rules/:ro
+      - ./data/suricata-logs/:/var/log/suricata/
+    command: suricata -c /etc/suricata/suricata.yaml -i ${NETWORK_INTERFACE:-eth0}
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD-SHELL", "test -s /var/log/suricata/eve.json" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "5"
+
+  # ───────────────────────────────────────────────────────────────
+  # Redis - Event Cache & Deduplication
+  # ───────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: sxdr-redis
+    networks:
+      - sxdr-net
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: [ "redis-server", "--appendonly", "no", "--save", "60", "1" ]
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
+
+  # ───────────────────────────────────────────────────────────────
+  # Core System - Correlation & Analysis Engine
+  # ───────────────────────────────────────────────────────────────
+  core-system:
+    image: sxdr-core-system
+    build:
+      context: ./core-system
+      dockerfile: Dockerfile
+      network: host
+    container_name: sxdr-core-system
+    networks:
+      - sxdr-net
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./core-system:/app
+      - ./data/suricata-logs/:/var/log/suricata/:ro
+      - ./core-system/logs:/app/logs
+      - ./rules:/app/rules:ro
+      - ${SXDR_FIREWALL_EXECUTOR:-/usr/local/bin/sxdr-fw}:/usr/local/bin/sxdr-fw:ro
+
+    environment:
+      WAZUH_MANAGER_HOST: "${WAZUH_MANAGER_HOST:-wazuh.manager}"
+      WAZUH_API_PORT: "${WAZUH_API_PORT:-55000}"
+      WAZUH_API_USER: "${WAZUH_API_USER:-wazuh}"
+      WAZUH_API_PASSWORD: "${WAZUH_API_PASSWORD:?Set WAZUH_API_PASSWORD in backend/.env}"
+
+      REDIS_HOST: "redis"
+      REDIS_PORT: "6379"
+
+      SURICATA_LOG_PATH: "/var/log/suricata/eve.json"
+      CORE_SYSTEM_PORT: "8000"
+      SXDR_ROLE: "api"
+      SXDR_AUTO_INDEX_REFRESH: "false"
+      SXDR_SAFE_AUTOPILOT: "0"
+      LOG_LEVEL: "INFO"
+
+      OPENSEARCH_URL: "${OPENSEARCH_URL:-https://wazuh.indexer:9200}"
+      OPENSEARCH_USER: "${OPENSEARCH_USER:-wazuh-indexer}"
+      OPENSEARCH_PASS: "${OPENSEARCH_PASS:?Set OPENSEARCH_PASS in backend/.env}"
+
+      WAZUH_API_URL: "${WAZUH_API_URL:-https://wazuh.manager:55000}"
+      WAZUH_API_VERIFY_TLS: "false"
+
+      WAZUH_INDEXER_URL: "${WAZUH_INDEXER_URL:-https://wazuh.indexer:9200}"
+      WAZUH_INDEXER_VERIFY_TLS: "false"
+      WAZUH_INDEXER_USER: "${WAZUH_INDEXER_USER:-wazuh-indexer}"
+      WAZUH_INDEXER_PASSWORD: "${WAZUH_INDEXER_PASSWORD:?Set WAZUH_INDEXER_PASSWORD in backend/.env}"
+
+      AI_ORCH_MODE: "ollama"
+      OLLAMA_URL: "${OLLAMA_URL:-http://host.docker.internal:11434}"
+      OLLAMA_MODEL: "llama3.1:8b-instruct"
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8000/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "5"
+
+  # ───────────────────────────────────────────────────────────────
+  # Core Worker - Intelligence, Correlation & Background Processing
+  # ───────────────────────────────────────────────────────────────
+  core-worker:
+    image: sxdr-core-system
+    build:
+      context: ./core-system
+      dockerfile: Dockerfile
+      network: host
+    container_name: sxdr-core-worker
+    networks:
+      - sxdr-net
+    volumes:
+      - ./core-system:/app
+      - ./data/suricata-logs/:/var/log/suricata/:ro
+      - ./core-system/logs:/app/logs
+      - ./rules:/app/rules:ro
+      - ${SXDR_FIREWALL_EXECUTOR:-/usr/local/bin/sxdr-fw}:/usr/local/bin/sxdr-fw:ro
+
+    environment:
+      WAZUH_MANAGER_HOST: "${WAZUH_MANAGER_HOST:-wazuh.manager}"
+      WAZUH_API_PORT: "${WAZUH_API_PORT:-55000}"
+      WAZUH_API_USER: "${WAZUH_API_USER:-wazuh}"
+      WAZUH_API_PASSWORD: "${WAZUH_API_PASSWORD:?Set WAZUH_API_PASSWORD in backend/.env}"
+
+      REDIS_HOST: "redis"
+      REDIS_PORT: "6379"
+
+      SURICATA_LOG_PATH: "/var/log/suricata/eve.json"
+      CORE_SYSTEM_PORT: "8000"
+      LOG_LEVEL: "INFO"
+
+      OPENSEARCH_URL: "${OPENSEARCH_URL:-https://wazuh.indexer:9200}"
+      OPENSEARCH_USER: "${OPENSEARCH_USER:-wazuh-indexer}"
+      OPENSEARCH_PASS: "${OPENSEARCH_PASS:?Set OPENSEARCH_PASS in backend/.env}"
+
+      WAZUH_API_URL: "${WAZUH_API_URL:-https://wazuh.manager:55000}"
+      WAZUH_API_VERIFY_TLS: "false"
+
+      WAZUH_INDEXER_URL: "${WAZUH_INDEXER_URL:-https://wazuh.indexer:9200}"
+      WAZUH_INDEXER_VERIFY_TLS: "false"
+      WAZUH_INDEXER_USER: "${WAZUH_INDEXER_USER:-wazuh-indexer}"
+      WAZUH_INDEXER_PASSWORD: "${WAZUH_INDEXER_PASSWORD:?Set WAZUH_INDEXER_PASSWORD in backend/.env}"
+
+      AI_ORCH_MODE: "ollama"
+      OLLAMA_URL: "${OLLAMA_URL:-http://host.docker.internal:11434}"
+      OLLAMA_MODEL: "llama3.1:8b-instruct"
+
+      SXDR_ROLE: "worker"
+      SXDR_AUTO_INDEX_REFRESH: "true"
+      SXDR_SAFE_AUTOPILOT: "1"
+      SXDR_SAFE_AUTOPILOT_BASE: "${SXDR_SAFE_AUTOPILOT_BASE:-http://127.0.0.1:8000}"
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    depends_on:
+      redis:
+        condition: service_healthy
+      core-system:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8000/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "5"
+
+# ─────────────────────────────────────────────────────────────────
+# Networks
+# ─────────────────────────────────────────────────────────────────
+networks:
+  sxdr-net:
+    driver: bridge
+
+# ─────────────────────────────────────────────────────────────────
+# Volumes
+# ─────────────────────────────────────────────────────────────────
+volumes:
+  redis-data:
+    driver: local

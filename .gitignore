@@ -1,5 +1,8 @@
 # S-XDR repository hygiene
 
+# Local audit artifacts
+S-XDR_AUDIT_REPORT_AR.md
+
 # Local environment and secrets
 **/.env
 **/.env.*
@@ -50,6 +53,7 @@ pnpm-debug.log*
 
 # Runtime data, histories, indexes, and local state
 backend/core-system/data/
+backend/core-system/core-system/data/
 backend/data/suricata-logs/
 dashboard/.data/
 **/alert_history/
@@ -61,6 +65,24 @@ dashboard/.data/
 **/response_actions.jsonl
 **/audit_events.jsonl
 **/security-state.json
+
+# Downloaded third-party rules and generated verification results
+backend/data/suricata-rules/suricata.rules
+backend/docs/quality/phase2_2_last_check.json
+
+# Superseded documentation and unused dashboard placeholders
+backend/docs/README.md
+backend/docs/README-UPDATED.md
+backend/docs/Day1-Report-AR.md
+backend/docs/Daily_Summary_2026-01-07.md
+backend/docs/stack/README.md
+backend/docs/.env-example
+backend/docs/up.sh
+dashboard/Dockerfile
+dashboard/README.md
+dashboard/README_AR.md
+dashboard/components/charts/CorrelationsBars.tsx
+dashboard/components/charts/EventsBars.tsx
 
 # Archives and review bundles
 **/*.zip
