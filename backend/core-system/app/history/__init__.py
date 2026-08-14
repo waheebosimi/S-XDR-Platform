@@ -1,0 +1,1 @@
+"""Persistent alert history utilities."""
